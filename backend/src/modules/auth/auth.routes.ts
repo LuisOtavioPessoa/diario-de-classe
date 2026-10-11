@@ -1,7 +1,8 @@
 import { Router } from "express";
-import {register,login, refresh, logout,} from "./auth.controller";
+import { register, login, refresh, logout, me } from "./auth.controller";
 import { registerSchema, loginSchema, refreshTokenSchema } from "../../schemas/auth.schemas";
 import { validate } from "../../middlewares/validate.middleware";
+import { authMiddleware } from "../../middlewares/auth.middleware";
 
 const router = Router();
 
@@ -68,7 +69,13 @@ router.post(
  *         content:
  *           application/json:
  *             schema:
- *               $ref: '#/components/schemas/LoginResponse'
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: Login realizado com sucesso
+ *                 data:
+ *                   $ref: '#/components/schemas/LoginResponse'
  *
  *       401:
  *         description: Email ou senha inválidos
@@ -89,7 +96,6 @@ router.post(
     login
 );
 
-
 /**
  * @swagger
  * /api/auth/refresh:
@@ -109,7 +115,9 @@ router.post(
  *         content:
  *           application/json:
  *             example:
- *               accessToken: "eyJ..."
+ *               message: Token renovado com sucesso
+ *               data:
+ *                 accessToken: "eyJ..."
  *
  *       401:
  *         description: Refresh token inválido
@@ -145,6 +153,47 @@ router.post(
     "/logout",
     validate(refreshTokenSchema),
     logout
+);
+
+/**
+ * @swagger
+ * /api/auth/me:
+ *   get:
+ *     summary: Obter dados do usuário autenticado
+ *     tags: [Auth]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Dados do usuário obtidos com sucesso
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: Dados do usuário obtidos com sucesso
+ *                 data:
+ *                   $ref: '#/components/schemas/UserResponse'
+ *
+ *       401:
+ *         description: Token não informado ou inválido
+ *
+ *       404:
+ *         description: Usuário não encontrado
+ *         content:
+ *           application/json:
+ *             example:
+ *               message: Usuário não encontrado
+ *
+ *       500:
+ *         description: Erro interno do servidor
+ */
+router.get(
+    "/me",
+    authMiddleware,
+    me
 );
 
 export default router;

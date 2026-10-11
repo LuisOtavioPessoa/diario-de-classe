@@ -23,7 +23,7 @@ const connectDB = async (): Promise<void> => {
         `Servidor rodando na porta ${PORT}`,
       );
       console.log(
-        `Documentação da API: http://localhost:3000/school-docs/`,
+        `Documentação da API: http://localhost:${PORT}/school-docs/`,
       );
     });
 

@@ -81,6 +81,7 @@ export const listByClass = async (req: Request, res: Response) => {
         }
 
         return res.status(200).json({
+            message: "Alunos listados com sucesso",
             data: result.data,
             pagination: result.pagination,
         });
@@ -107,6 +108,7 @@ export const listById = async (req: Request, res: Response) => {
         }
 
         return res.status(200).json({
+            message: "Aluno(a) listado(a) com sucesso",
             data: result.data,
         });
 

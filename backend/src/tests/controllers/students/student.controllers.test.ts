@@ -234,6 +234,7 @@ describe("listByClass Controller", () => {
 
             expect(res.json)
                 .toHaveBeenCalledWith({
+                    message: "Alunos listados com sucesso",
                     data: expect.any(Array),
                     pagination: {
                         page: 1,
@@ -382,6 +383,7 @@ describe("listById Controller", () => {
 
             expect(res.json)
                 .toHaveBeenCalledWith({
+                    message: "Aluno(a) listado(a) com sucesso",
                     data: expect.objectContaining({
                         _id: studentId,
                         name: "Luís",

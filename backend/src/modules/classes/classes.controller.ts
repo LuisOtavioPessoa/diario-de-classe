@@ -63,6 +63,7 @@ export const list = async (req: Request, res: Response) => {
         }
 
         return res.status(200).json({
+            message: "Turmas listadas com sucesso",
             data: result.data,
             pagination: result.pagination,
         });

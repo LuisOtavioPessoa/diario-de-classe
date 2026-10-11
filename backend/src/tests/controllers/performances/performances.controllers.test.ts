@@ -227,6 +227,7 @@ describe("listByStudent Controller", () => {
 
             expect(res.json)
                 .toHaveBeenCalledWith({
+                    message: "Desempenhos listados com sucesso",
                     data: expect.any(Array),
                     pagination: {
                         page: 1,

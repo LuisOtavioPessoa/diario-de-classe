@@ -3,7 +3,8 @@ import {
     registerService,
     loginService,
     refreshTokenService, 
-    logoutService
+    logoutService,
+    meService,
 } from "./auth.services";
 
 export const register = async (
@@ -66,9 +67,7 @@ export const login = async (
 
         return res.status(200).json({
             message: "Login realizado com sucesso",
-            accessToken: result.data.accessToken,
-            refreshToken: result.data.refreshToken,
-            user: result.data.user,
+            data: result.data,
         });
 
     } catch (error) {
@@ -100,11 +99,38 @@ export const refresh = async (
     }
 
     return res.status(200).json({
-      accessToken: result.data.accessToken,
+      message: "Token renovado com sucesso",
+      data: result.data,
     });
 
   } catch (error) {
 
+    console.error(error);
+
+    return res.status(500).json({
+      message: "Erro interno do servidor",
+    });
+  }
+};
+
+export const me = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const result = await meService(req.user.id);
+
+    if (result.error) {
+      return res.status(result.status).json({
+        message: result.message,
+      });
+    }
+
+    return res.status(200).json({
+      message: "Dados do usuário obtidos com sucesso",
+      data: result.data,
+    });
+  } catch (error) {
     console.error(error);
 
     return res.status(500).json({

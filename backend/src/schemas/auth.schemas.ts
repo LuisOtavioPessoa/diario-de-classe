@@ -54,6 +54,14 @@ export const loginSchema = z.object({
 
 export const refreshTokenSchema = z.object({
   body: z.object({
-    refreshToken: z.string(),
+    refreshToken: z
+      .string({
+        required_error: "Refresh token obrigatório",
+        invalid_type_error: "Refresh token deve ser uma string",
+      })
+      .trim()
+      .min(1, {
+        message: "Refresh token obrigatório",
+      }),
   }),
 });

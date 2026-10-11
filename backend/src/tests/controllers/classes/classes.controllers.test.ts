@@ -203,6 +203,7 @@ describe("list Controller", () => {
 
             expect(res.json)
                 .toHaveBeenCalledWith({
+                    message: "Turmas listadas com sucesso",
                     data: expect.any(Array),
                     pagination: {
                         page: 1,

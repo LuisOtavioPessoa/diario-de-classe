@@ -31,8 +31,17 @@ const options: swaggerJsdoc.Options = {
         ],
 
         servers: [
+            ...(process.env.SERVER_URL
+                ? [
+                      {
+                          url: process.env.SERVER_URL,
+                          description: "Servidor Remoto / Produção",
+                      },
+                  ]
+                : []),
             {
-                url: "http://localhost:3000",
+                url: `http://localhost:${process.env.PORT || 3000}`,
+                description: "Servidor Local",
             },
         ],
 
@@ -182,13 +191,27 @@ const options: swaggerJsdoc.Options = {
                     }
                 },
 
+                UserResponse: {
+                    type: "object",
+                    properties: {
+                        id: {
+                            type: "string",
+                            example: "687e8e8c2b8f6d8c7f8a1234"
+                        },
+                        name: {
+                            type: "string",
+                            example: "Luís Otávio"
+                        },
+                        email: {
+                            type: "string",
+                            example: "luis@email.com"
+                        }
+                    }
+                },
+
                 LoginResponse: {
                     type: "object",
                     properties: {
-                        message: {
-                            type: "string",
-                            example: "Login realizado com sucesso"
-                        },
                         accessToken: {
                             type: "string",
                             example: "jwt.access.token.aqui"
@@ -198,21 +221,7 @@ const options: swaggerJsdoc.Options = {
                             example: "jwt.refresh.token.aqui"
                         },
                         user: {
-                            type: "object",
-                            properties: {
-                                id: {
-                                    type: "string",
-                                    example: "687e8e8c2b8f6d8c7f8a1234"
-                                },
-                                name: {
-                                    type: "string",
-                                    example: "Luís Otávio"
-                                },
-                                email: {
-                                    type: "string",
-                                    example: "luis@email.com"
-                                }
-                            }
+                            $ref: '#/components/schemas/UserResponse'
                         }
                     }
                 },

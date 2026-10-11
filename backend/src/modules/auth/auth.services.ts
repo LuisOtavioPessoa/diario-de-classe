@@ -2,7 +2,7 @@ import { Auth } from "./auth.model";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { ServiceResponse } from "../../types/service.types";
-import { LoginResponse, RegisterResponse } from "../../types/auth.types";
+import { LoginResponse, RegisterResponse, UserResponse } from "../../types/auth.types";
 import { authConfig } from "../../config/auth";
 
 export const registerService = async (
@@ -174,6 +174,13 @@ export const logoutService = async (
     refreshToken: string
 ): Promise<ServiceResponse> => {
 
+  if (!refreshToken?.trim()) {
+    return {
+      error: false,
+      data: undefined,
+    };
+  }
+
   const auth = await Auth.findOne({
     refreshToken,
   });
@@ -189,4 +196,28 @@ export const logoutService = async (
     error: false,
     data: undefined,
   };
+};
+
+export const meService = async (
+    userId: string
+): Promise<ServiceResponse<UserResponse>> => {
+
+    const auth = await Auth.findById(userId);
+
+    if (!auth) {
+        return {
+            error: true,
+            status: 404,
+            message: "Usuário não encontrado",
+        };
+    }
+
+    return {
+        error: false,
+        data: {
+            id: auth._id.toString(),
+            name: auth.name,
+            email: auth.email,
+        },
+    };
 };

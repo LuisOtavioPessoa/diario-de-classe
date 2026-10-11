@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { login, logout, refresh, register } from "../../../modules/auth/auth.controller";
+import { login, logout, refresh, register, me } from "../../../modules/auth/auth.controller";
 import * as authServices from "../../../modules/auth/auth.services";
 import { mockRequest, mockResponse } from "../../helpers/http";
 
@@ -165,12 +165,14 @@ describe("login Controller", () => {
             expect(res.json)
                 .toHaveBeenCalledWith({
                     message: "Login realizado com sucesso",
-                    accessToken: "fake-access-token",
-                    refreshToken: "fake-refresh-token",
-                    user: {
-                        id: "user123",
-                        name: "Luís",
-                        email: "luis@email.com",
+                    data: {
+                        accessToken: "fake-access-token",
+                        refreshToken: "fake-refresh-token",
+                        user: {
+                            id: "user123",
+                            name: "Luís",
+                            email: "luis@email.com",
+                        },
                     },
                 });
         });
@@ -274,7 +276,10 @@ describe("refresh Controller", () => {
 
             expect(res.json)
                 .toHaveBeenCalledWith({
-                    accessToken: "fake-access-token",
+                    message: "Token renovado com sucesso",
+                    data: {
+                        accessToken: "fake-access-token",
+                    },
                 });
         });
     });
@@ -413,4 +418,116 @@ describe("logout Controller", () => {
 
     });
 
+});
+
+describe("me Controller", () => {
+
+    describe("Sucesso", () => {
+
+        it("deve retornar dados do usuário autenticado com sucesso", async () => {
+
+            const req = mockRequest(
+                {},
+                {},
+                {},
+                { id: "user123" }
+            );
+
+            const res = mockResponse();
+
+            vi.spyOn(authServices, "meService")
+                .mockResolvedValue({
+                    error: false,
+                    data: {
+                        id: "user123",
+                        name: "Luís",
+                        email: "luis@email.com",
+                    },
+                });
+
+            await me(req, res);
+
+            expect(authServices.meService)
+                .toHaveBeenCalledWith("user123");
+
+            expect(res.status)
+                .toHaveBeenCalledWith(200);
+
+            expect(res.json)
+                .toHaveBeenCalledWith({
+                    message: "Dados do usuário obtidos com sucesso",
+                    data: {
+                        id: "user123",
+                        name: "Luís",
+                        email: "luis@email.com",
+                    },
+                });
+        });
+    });
+
+    describe("Erros", () => {
+
+        it("deve retornar erro quando o service retornar erro", async () => {
+
+            const req = mockRequest(
+                {},
+                {},
+                {},
+                { id: "user123" }
+            );
+
+            const res = mockResponse();
+
+            vi.spyOn(authServices, "meService")
+                .mockResolvedValue({
+                    error: true,
+                    status: 404,
+                    message: "Usuário não encontrado",
+                });
+
+            await me(req, res);
+
+            expect(authServices.meService)
+                .toHaveBeenCalledWith("user123");
+
+            expect(res.status)
+                .toHaveBeenCalledWith(404);
+
+            expect(res.json)
+                .toHaveBeenCalledWith({
+                    message: "Usuário não encontrado",
+                });
+        });
+
+        it("deve retornar erro interno quando meService lançar exceção", async () => {
+
+            const req = mockRequest(
+                {},
+                {},
+                {},
+                { id: "user123" }
+            );
+
+            const res = mockResponse();
+
+            vi.spyOn(authServices, "meService")
+                .mockRejectedValue(new Error("Erro inesperado"));
+
+            const consoleSpy = vi
+                .spyOn(console, "error")
+                .mockImplementation(() => {});
+
+            await me(req, res);
+
+            expect(consoleSpy).toHaveBeenCalled();
+
+            expect(res.status)
+                .toHaveBeenCalledWith(500);
+
+            expect(res.json)
+                .toHaveBeenCalledWith({
+                    message: "Erro interno do servidor",
+                });
+        });
+    });
 });

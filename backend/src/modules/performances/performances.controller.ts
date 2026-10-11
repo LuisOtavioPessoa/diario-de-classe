@@ -82,6 +82,7 @@ export const listByStudent = async ( req: Request, res: Response) => {
         }
 
         return res.status(200).json({
+            message: "Desempenhos listados com sucesso",
             data: result.data,
             pagination: result.pagination,
         });

@@ -3,7 +3,7 @@ import { Auth } from "../../../modules/auth/auth.model";
 import { setupAuthExists, setupAuthByIdExists } from "../../helpers/setupAuthExists";
 import { setupBcryptCompare, setupBcryptHash, setupJwtSign, setupJwtVerify } from "../../helpers/setupAuthMocks";
 import { fakeAuth, fakeAuthWithRefreshToken } from "../../mocks/auth";
-import { loginService, registerService, refreshTokenService, logoutService} from "../../../modules/auth/auth.services";
+import { loginService, registerService, refreshTokenService, logoutService, meService } from "../../../modules/auth/auth.services";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { authConfig } from "../../../config/auth";
@@ -552,7 +552,63 @@ describe("logoutService", () => {
             if (!result.error) {
                 expect(result.data).toBeUndefined();
             }
+        });
+
+        it("deve retornar sucesso sem consultar o banco quando o refreshToken for vazio ou indefinido", async () => {
+
+            const spy = vi.spyOn(Auth, "findOne");
+
+            const result = await logoutService("");
+
+            expect(spy).not.toHaveBeenCalled();
+            expect(result.error).toBe(false);
+
+            if (!result.error) {
+                expect(result.data).toBeUndefined();
+            }
         });      
     })
 
+});
+
+describe("meService", () => {
+
+    describe("Sucesso", () => {
+
+        it("deve retornar os dados do usuário autenticado com sucesso", async () => {
+
+            setupAuthByIdExists(fakeAuth());
+
+            const result = await meService("user123");
+
+            expect(Auth.findById).toHaveBeenCalledWith("user123");
+            expect(result.error).toBe(false);
+
+            if (!result.error) {
+                expect(result.data).toEqual({
+                    id: "user123",
+                    name: "Luís",
+                    email: "luis@email.com",
+                });
+            }
+        });
+    });
+
+    describe("Erros", () => {
+
+        it("deve retornar erro quando o usuário não for encontrado", async () => {
+
+            setupAuthByIdExists(null);
+
+            const result = await meService("user123");
+
+            expect(Auth.findById).toHaveBeenCalledWith("user123");
+            expect(result.error).toBe(true);
+
+            if (result.error) {
+                expect(result.status).toBe(404);
+                expect(result.message).toBe("Usuário não encontrado");
+            }
+        });
+    });
 });
