@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import { useLogin } from "../hooks";
 import { AuthAlert } from "./auth-alert";
 import { PasswordField } from "./password-field";
 import { SharedComputerCheckbox } from "./shared-computer-checkbox";
@@ -10,15 +11,45 @@ interface LoginFormProps {
   showSessionExpiredAlert?: boolean;
 }
 
+function ButtonSpinner() {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      className="spinner-almaco shrink-0"
+      aria-hidden="true"
+    >
+      <path d="M12 2a10 10 0 0 1 10 10" />
+    </svg>
+  );
+}
+
 export function LoginForm({ showSessionExpiredAlert = false }: LoginFormProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [sharedComputer, setSharedComputer] = useState(false);
 
+  const {
+    submit,
+    clearFieldError,
+    isSubmitting,
+    isColdStart,
+    isRateLimited,
+    fieldErrors,
+    banner,
+  } = useLogin(showSessionExpiredAlert);
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    // Etapa exclusivamente visual: sem envio real nem integração com API.
     event.preventDefault();
+    void submit({ email, password, sharedComputer });
   }
+
+  const buttonDisabled = isSubmitting || isRateLimited;
 
   return (
     <div className="w-full max-w-[400px]">
@@ -32,15 +63,9 @@ export function LoginForm({ showSessionExpiredAlert = false }: LoginFormProps) {
           </p>
         </header>
 
-        {showSessionExpiredAlert ? (
-          <AuthAlert
-            variant="sessao"
-            title="Sua sessão expirou ou foi aberta em outro aparelho."
-          >
-            <p>
-              Entre novamente para continuar. Se havia um parecer em andamento
-              nesta janela, o rascunho foi preservado.
-            </p>
+        {banner ? (
+          <AuthAlert variant={banner.variant} title={banner.title}>
+            {banner.description ? <p>{banner.description}</p> : null}
           </AuthAlert>
         ) : null}
 
@@ -59,9 +84,22 @@ export function LoginForm({ showSessionExpiredAlert = false }: LoginFormProps) {
               autoComplete="email"
               placeholder="marina@escola.com"
               value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                clearFieldError("email");
+              }}
+              aria-invalid={fieldErrors.email ? "true" : undefined}
+              aria-describedby={fieldErrors.email ? "login-email-error" : undefined}
               className="almaco-input"
             />
+            {fieldErrors.email ? (
+              <p
+                id="login-email-error"
+                className="text-[13px] text-margem font-bold mt-1.5"
+              >
+                {fieldErrors.email}
+              </p>
+            ) : null}
           </div>
 
           <PasswordField
@@ -71,7 +109,11 @@ export function LoginForm({ showSessionExpiredAlert = false }: LoginFormProps) {
             autoComplete="current-password"
             placeholder="Digite sua senha"
             value={password}
-            onChange={setPassword}
+            onChange={(value) => {
+              setPassword(value);
+              clearFieldError("password");
+            }}
+            error={fieldErrors.password}
           />
 
           <SharedComputerCheckbox
@@ -82,9 +124,17 @@ export function LoginForm({ showSessionExpiredAlert = false }: LoginFormProps) {
 
           <button
             type="submit"
+            disabled={buttonDisabled}
             className="almaco-btn-primary almaco-focus w-full flex items-center justify-center gap-2 cursor-pointer mt-2"
           >
-            Entrar
+            {isSubmitting ? (
+              <>
+                <ButtonSpinner />
+                <span>{isColdStart ? "Conectando..." : "Entrando..."}</span>
+              </>
+            ) : (
+              "Entrar"
+            )}
           </button>
         </form>
 
