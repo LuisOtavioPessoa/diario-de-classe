@@ -1,26 +1,250 @@
 @import "tailwindcss";
 
+/* Tokens semânticos — Direção estética A (Almaço) */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --folha: #f4f6fb;
+  --papel: #ffffff;
+  --grafite: #1d2433;
+  --grafite-suave: #4a5568;
+  --placeholder: #6b768b;
+  --esferografica: #2236a8;
+  --esferografica-hover: #1a2b8a;
+  --margem: #d3392f;
+  --margem-suave: #fceceb;
+  --marca-texto: #ffe45c;
+  --marca-texto-suave: #fff6c2;
+  --marca-texto-borda: #d9ba26;
+  --visto: #1f7a4d;
+  --visto-suave: #ebf5ef;
+  --pauta: #c9d6f0;
+  --borda-folha: #d4dcef;
+  --contorno: #7a869e;
+  --info-suave: #eef2fb;
+
+  /* Tintas de destaque das turmas / marcadores */
+  --tinta-azul: #2236a8;
+  --tinta-pinheiro: #1f6b54;
+  --tinta-vinho: #8a2f4b;
+  --tinta-ocre: #9a6a12;
+  --tinta-ardosia: #3e4c63;
+  --tinta-violeta: #5b3fa0;
+
+  --background: var(--folha);
+  --foreground: var(--grafite);
 }
 
 @theme inline {
+  --color-folha: var(--folha);
+  --color-papel: var(--papel);
+  --color-grafite: var(--grafite);
+  --color-grafite-suave: var(--grafite-suave);
+  --color-placeholder: var(--placeholder);
+  --color-esferografica: var(--esferografica);
+  --color-esferografica-hover: var(--esferografica-hover);
+  --color-margem: var(--margem);
+  --color-margem-suave: var(--margem-suave);
+  --color-marca-texto: var(--marca-texto);
+  --color-marca-texto-suave: var(--marca-texto-suave);
+  --color-marca-texto-borda: var(--marca-texto-borda);
+  --color-visto: var(--visto);
+  --color-visto-suave: var(--visto-suave);
+  --color-pauta: var(--pauta);
+  --color-borda-folha: var(--borda-folha);
+  --color-contorno: var(--contorno);
+  --color-info-suave: var(--info-suave);
+
+  --color-tinta-azul: var(--tinta-azul);
+  --color-tinta-pinheiro: var(--tinta-pinheiro);
+  --color-tinta-vinho: var(--tinta-vinho);
+  --color-tinta-ocre: var(--tinta-ocre);
+  --color-tinta-ardosia: var(--tinta-ardosia);
+  --color-tinta-violeta: var(--tinta-violeta);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-atkinson-hyperlegible), "Segoe UI", system-ui,
+    -apple-system, sans-serif;
+  --font-parecer: var(--font-literata), Georgia, "Cambria", "Times New Roman",
+    serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--folha);
+  color: var(--grafite);
+  font-family: var(--font-sans);
+}
+
+/* Folha pautada Almaço com margem vermelha dupla */
+.folha-pautada {
+  position: relative;
+  background-color: var(--papel);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 31px,
+    var(--pauta) 31px,
+    var(--pauta) 32px
+  );
+  background-position: 0 24px;
+}
+
+.folha-pautada::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 34px;
+  width: 4px;
+  border-left: 1px solid var(--margem);
+  border-right: 1px solid rgba(211, 57, 47, 0.72);
+  pointer-events: none;
+}
+
+/* Superfície Papel */
+.card-papel {
+  background-color: var(--papel);
+  border: 1px solid var(--borda-folha);
+  border-radius: 6px;
+}
+
+/* Foco visível WCAG AA */
+.almaco-focus:focus-visible {
+  outline: 2px solid var(--esferografica);
+  outline-offset: 2px;
+}
+
+/* Campos de entrada (44px, raio 6px, contorno 1px) */
+.almaco-input {
+  height: 44px;
+  width: 100%;
+  border-radius: 6px;
+  border: 1px solid var(--contorno);
+  background-color: var(--papel);
+  color: var(--grafite);
+  padding: 0 12px;
+  font-size: 16px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.almaco-input::placeholder {
+  color: var(--placeholder);
+}
+
+.almaco-input:focus {
+  outline: none;
+  border-color: var(--esferografica);
+  box-shadow: 0 0 0 3px rgba(34, 54, 168, 0.16);
+}
+
+.almaco-input[aria-invalid="true"] {
+  border-color: var(--margem);
+  box-shadow: 0 0 0 2px rgba(211, 57, 47, 0.12);
+}
+
+/* Botão primário */
+.almaco-btn-primary {
+  height: 44px;
+  border-radius: 6px;
+  background-color: var(--esferografica);
+  color: var(--papel);
+  font-weight: 700;
+  font-size: 15px;
+  transition: background-color 150ms ease;
+}
+
+.almaco-btn-primary:hover:not(:disabled) {
+  background-color: var(--esferografica-hover);
+}
+
+.almaco-btn-primary:disabled {
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+
+/* Links sublinhados estilo esferográfica */
+.almaco-link {
+  color: var(--esferografica);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 700;
+}
+
+.almaco-link:hover {
+  color: var(--esferografica-hover);
+}
+
+/* Checkbox nativo acessível */
+.almaco-checkbox {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--esferografica);
+  cursor: pointer;
+}
+
+/* Banners de estado */
+.banner-sessao {
+  background-color: var(--marca-texto-suave);
+  border: 1px solid var(--marca-texto-borda);
+  border-left: 4px solid var(--marca-texto-borda);
+  color: var(--grafite);
+}
+
+.banner-erro {
+  background-color: var(--margem-suave);
+  border: 1px solid var(--margem);
+  border-left: 4px solid var(--margem);
+  color: var(--grafite);
+}
+
+.banner-info {
+  background-color: var(--info-suave);
+  border: 1px solid var(--esferografica);
+  border-left: 4px solid var(--esferografica);
+  color: var(--grafite);
+}
+
+.banner-sucesso {
+  background-color: var(--visto-suave);
+  border: 1px solid var(--visto);
+  border-left: 4px solid var(--visto);
+  color: var(--grafite);
+}
+
+/* Animações sutis (visto 300ms e spinner) */
+@keyframes drawCheck {
+  from {
+    stroke-dashoffset: 28;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.check-draw {
+  stroke-dasharray: 28;
+  stroke-dashoffset: 0;
+  animation: drawCheck 300ms ease-out forwards;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spinner-almaco {
+  animation: spin 0.9s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .check-draw,
+  .spinner-almaco {
+    animation: none;
+  }
+
+  .almaco-input,
+  .almaco-btn-primary {
+    transition: none;
+  }
 }
